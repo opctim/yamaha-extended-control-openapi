@@ -1,0 +1,4465 @@
+openapi: 3.0.0
+servers:
+  - url: 'http://{deviceIp}/YamahaExtendedControl'
+    variables:
+      deviceIp:
+        default: 192.168.0.10
+        description: The IP of your MusicCast device
+info:
+  description: >-
+    This document describes specifications of API of Yamaha Extended Control
+    (YXC, hereafter) for Yamaha A/V products. YXC is Yamaha's new communication
+    protocol sent over Ethernet and Wi-Fi to control MusicCast enabled devices.
+  version: 2.0.0
+  title: Yamaha Extended Control API
+tags:
+  - name: System
+    description: Configuring the system
+  - name: Zone
+    description: Configuring zones
+  - name: Tuner
+    description: Configuring the tuner for radio reception
+  - name: Network/USB
+    description: Operations concerning network / USB storage
+  - name: CD
+    description: Operations about CD Playback
+  - name: Clock
+    description: Setting the time
+  - name: Distribution (Link)
+    description: Linking MusicCast Devices
+paths:
+  /v1/system/getDeviceInfo:
+    get:
+      tags:
+        - System
+      summary: For retrieving basic information of a Device
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      model_name:
+                        type: string
+                        description: Returns model nameEx. "RX-V479" / "WXC-50" / "UNKNOWN"
+                      destination:
+                        type: string
+                        description: >-
+                          Returns Device’s destination region code. There are
+                          cases of multiple regions codes like "UC" "BG"
+                          depending on DevicesValues: "J" / "U" / "C" / "R" /
+                          "B" / "G" / "BG" / "T" / "A" / "L" / "K" / "E" /"V" /
+                          "F" / "P" / "S" / "H"
+                      device_id:
+                        type: string
+                        description: >-
+                          Return Device’s ID (12 digit ASCII).Device ID is
+                          unique ID to identifyDevice.Note: Available on and
+                          after API Version 1.17
+                      system_version:
+                        type: number
+                        description: Returns System Version
+                      api_version:
+                        type: number
+                        description: Returns API Version
+                      netmodule_generation:
+                        type: integer
+                        description: >-
+                          Returns generation number of the network module
+                          (Available onafter API version 1.20)
+                      netmodule_version:
+                        type: string
+                        description: Returns Network Module version
+                      netmodule_checksum:
+                        type: string
+                        description: >-
+                          Return check-sum of Network Module in hex. “00000000”
+                          is returneduntil check-sum calculation is done
+                      serial_number:
+                        type: string
+                        description: Returns Serial Number (16 alphanumeric characters)
+                      category_code:
+                        type: integer
+                        description: >-
+                          Returns category code of the model. If this parameter
+                          does not exist, treat it as 0 (reserved).Values:
+                      operation_mode:
+                        type: string
+                        description: Reserved
+                      update_error_code:
+                        type: string
+                        description: Reserved
+                      update_progress:
+                        type: object
+                        description: Reserved
+                        properties: {}
+  /v1/system/getFeatures:
+    get:
+      tags:
+        - System
+      summary: For retrieving feature information equipped with a Device
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      system:
+                        type: object
+                        description: Returns system’s overall info
+                        properties:
+                          func_list:
+                            type: array
+                            description: >-
+                              Returns valid functionsValues: "wired_lan" /
+                              "wireless_lan" / "wireless_direct" /
+                              "extend_1_band" / "dfs_option" / "network_standby"
+                              / "network_standby_auto" / "bluetooth_standby" /
+                              "bluetooth_tx_setting" / "auto_power_standby" /
+                              "ir_sensor" / "speaker_a" / "speaker_b" /
+                              "headphone" / "dimmer" / "zone_b_volume_sync" / "
+                              hdmi_out_1" / "hdmi_out_2" / "hdmi_out_3" /
+                              "airplay" / "stereo_pair" / "speaker_settings" /
+                              "disklavier_settings" / "background_download" /
+                              "remote_info" / "network_reboot"   /  
+                              ”system_reboot”   /   "auto_play"  
+                              /"speaker_pattern" / "party_mode"
+                            items:
+                              type: string
+                          zone_num:
+                            type: integer
+                            description: >-
+                              Returns Zone numbers. Zone B is treated as Zone2
+                              in YXC so aDevice with ZoneB returns 2. A Device
+                              without Zones returns 1
+                          input_list:
+                            type: array
+                            description: Returns a list of inputs
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  description: >-
+                                    Returns Input ID Refer to “All ID List” for
+                                    details
+                                distribution_enable:
+                                  type: boolean
+                                  description: >-
+                                    Returns whether an input can be a source of
+                                    Link distribution
+                                rename_enable:
+                                  type: boolean
+                                  description: Returns whether an input can be renamed
+                                account_enable:
+                                  type: boolean
+                                  description: >-
+                                    Return whether an input comes with an
+                                    account info
+                                play_info_type:
+                                  type: string
+                                  description: >-
+                                    Returns a type of playback info. Depending
+                                    on this type, use
+  /v1/system/getNetworkStatus:
+    get:
+      tags:
+        - System
+      summary: For retrieving network related setup / information
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      network_name:
+                        type: string
+                        description: Returns Network Name (Friendly Name)
+                      connection:
+                        type: string
+                        description: >-
+                          Returns setup status of ConnectionValues: "wired_lan"
+                          / "wireless_lan" / "wireless_direct" / "extend_1" /
+                          "extend_2" / "extend_3" / "unknown"
+                      dhcp:
+                        type: boolean
+                        description: Returns DHCP setup
+                      ip_address:
+                        type: string
+                        description: Returns IP Address
+                      subnet_mask:
+                        type: string
+                        description: Returns Subnet Mask
+                      default_gateway:
+                        type: string
+                        description: Returns Default Gateway
+                      dns_server_1:
+                        type: string
+                        description: Returns DNS Server 1
+                      dns_server_2:
+                        type: string
+                        description: Returns DNS Server 2
+                      wireless_lan:
+                        type: object
+                        description: >-
+                          Returns information related to wireless network
+                          (Wi-Fi)
+                        properties:
+                          ssid:
+                            type: string
+                            description: Returns SSID
+                          type:
+                            type: string
+                            description: Returns encryption type
+  /v1/system/setWiredLan:
+    post:
+      tags:
+        - System
+      summary: >-
+        For setting Wired Network. Network connection is switched to wired by
+        using this API. If no parameter is specified, current parameter is used.
+        If set parameter is incomplete, it is possible not to provide network
+        avalability.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/setWirelessLan:
+    post:
+      tags:
+        - System
+      summary: >-
+        For setting Wireless Network (Wi-Fi). Network connection is switched to
+        wireless (Wi-Fi) by using this API. If no parameter is specified,
+        current parameter is used. If set parameter is incomplete, it is
+        possible not to provide network avalability.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ssid:
+                  type: string
+                  description: Specifies access point SSID (UTF-8 within 32 bytes)
+                type:
+                  type: string
+                  description: >-
+                    Specifies wireless encryption protocolValues: "none" / "wep"
+                    / "wpa2-psk(aes)" / "mixed_mode"
+                key:
+                  type: string
+                  description: >-
+                    Specifies encryption key (printable ASCII (0x20-0x7E)
+                    within64 characters). This value is invalid when type "none"
+                    is specified.
+                dhcp:
+                  type: string
+                  description: Specifies DHCP setting
+                ip_address:
+                  type: string
+                  description: Specifies IP Address
+                subnet_mask:
+                  type: string
+                  description: Specifies Subnet Mask
+                default_gateway:
+                  type: string
+                  description: Specifies Default Gateway
+                dns_server_1:
+                  type: string
+                  description: Specifies DNS Server 1
+                dns_server_2:
+                  type: string
+                  description: Specifies DNS Server 2
+  /v1/system/setWirelessDirect:
+    post:
+      tags:
+        - System
+      summary: >-
+        For setting Wireless Network (Wireless Direct). Network connection is
+        switched to wireless (Wireless Direct) by using this API. If no
+        parameter is specified, current parameter is used. If set parameter is
+        incomplete, it is possible not to provide network avalability.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: >-
+                    Specifies wireless encryption protocolValues: "none" /
+                    "wpa2-psk(aes)"
+                key:
+                  type: string
+                  description: >-
+                    Specifies encryption key (printable ASCII (0x20-0x7E) within
+                    64characters). This value is invalid when type "none" is
+                    specified.
+  /v1/system/setIpSettings:
+    post:
+      tags:
+        - System
+      summary: >-
+        For setting IP. This API only set IP as maintain same network connection
+        status (Wired/Wireless Lan/Wireless Direct/Extend). If no parameter is
+        specified, current parameter is used. If set parameter is incomplete, it
+        is possible not to provide network avalability.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dhcp:
+                  type: string
+                  description: Specifies DHCP setting
+  /v1/system/setNetworkName:
+    post:
+      tags:
+        - System
+      summary: For setting Network Name (Friendly Name)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Specifies Network Name. Specifiable up to 32 characters.
+              required:
+                - name
+  /v1/system/setAirPlayPin:
+    post:
+      tags:
+        - System
+      summary: >-
+        For setting AirPlay PIN. This is valid only when “airplay” exists in
+        “func_list” found in
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+                  description: >-
+                    Specifies AirPlay PIN (printable ASCII (0x20-0x7E) within
+                    63characters).
+              required:
+                - pin
+  /v1/system/getMacAddressFilter:
+    get:
+      tags:
+        - System
+      summary: For retrieving setup of MAC Address Filter
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      filter:
+                        type: boolean
+                        description: Returns whether or not Filter is valid
+                      address_1:
+                        type: string
+                        description: 'Returns MAC Address [1] (12 digit ASCII)'
+                      address_10:
+                        type: string
+                        description: 'Returns MAC Address [10] (12 digit ASCII)'
+  /v1/system/setMacAddressFilter:
+    post:
+      tags:
+        - System
+      summary: 'For setting MAC Address Filter'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filter:
+                  type: boolean
+                  description: Specifies valid/invalid setup of Filter
+                address_1:
+                  type: string
+                  description: 'Specifies MAC Address [1] (12 digit ASCII)'
+                address_2:
+                  type: string
+                  description: 'Specifies MAC Address [2] (12 digit ASCII)'
+                address_3:
+                  type: string
+                  description: 'Specifies MAC Address [3] (12 digit ASCII)'
+                address_4:
+                  type: string
+                  description: 'Specifies MAC Address [4] (12 digit ASCII)'
+                address_5:
+                  type: string
+                  description: 'Specifies MAC Address [5] (12 digit ASCII)'
+                address_6:
+                  type: string
+                  description: 'Specifies MAC Address [6] (12 digit ASCII)'
+                address_7:
+                  type: string
+                  description: 'Specifies MAC Address [7] (12 digit ASCII)'
+                address_8:
+                  type: string
+                  description: 'Specifies MAC Address [8] (12 digit ASCII)'
+                address_9:
+                  type: string
+                  description: 'Specifies MAC Address [9] (12 digit ASCII)'
+                address_10:
+                  type: string
+                  description: 'Specifies MAC Address [10] (12 digit ASCII)'
+  /v1/system/getNetworkStandby:
+    get:
+      tags:
+        - System
+      summary: For retrieving setup of Network Standby
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      network_standby:
+                        type: string
+                        description: >-
+                          Returns setup of Network Standby. "auto" is available
+                          only when "network_standby_auto" exists in system -
+                          func_list under/system/getFeaturesValues: "off" / "on"
+                          / "auto"
+  /v1/system/setNetworkStandby:
+    get:
+      tags:
+        - System
+      summary: 'For setting Network Standby'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: standby
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies setup of Network Standby. "auto" is available only when
+            "network_standby_auto" exists in system - func_list
+            under/system/getFeaturesValues: "off" / "on" / "auto"
+  /v1/system/getBluetoothInfo:
+    get:
+      tags:
+        - System
+      summary: >-
+        For retrieving setup/information of Bluetooth. Parameters are readable
+        only when corresponding functions are available in “func_list” of
+        /system/getFuncStatus. “bluetooth_device” parameter is contained in
+        “bluetooth_tx_setting”.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      bluetooth_standby:
+                        type: boolean
+                        description: Returns setup of Bluetooth Standby
+                      bluetooth_tx_setting:
+                        type: boolean
+                        description: Returns Bluetooth transmission setting
+                      bluetooth_device:
+                        type: object
+                        description: Returns information of Bluetooth (Sink) device
+                        properties:
+                          connected:
+                            type: boolean
+                            description: Returns status of connection to device
+                          name:
+                            type: string
+                            description: Returns device name (max size is 128 bytes).
+                          type:
+                            type: string
+                            description: >-
+                              Returns type of device.Values: "loudspeaker" /
+                              "headphone" / "handsfree_device" / "unknown"
+                          address:
+                            type: string
+                            description: Returns BT address (12-digit hex).
+  /v1/system/setBluetoothStandby:
+    get:
+      tags:
+        - System
+      summary: 'For setting Bluetooth Standby'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Bluetooth Standby setting
+  /v1/system/setBluetoothTxSetting:
+    get:
+      tags:
+        - System
+      summary: 'For setting Bluetooth transmission'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Bluetooth transmission setting
+  /v1/system/getBluetoothDeviceList:
+    get:
+      tags:
+        - System
+      summary: >-
+        This device list information is in the cach. If update device list
+        information, excute
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      updating:
+                        type: boolean
+                        description: >-
+                          Returns whether or not device list is being updated.
+                          Returns true while
+  /v1/system/updateBluetoothDeviceList:
+    get:
+      tags:
+        - System
+      summary: Retrieve update status and list information after finish updating via
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/connectBluetoothDevice:
+    get:
+      tags:
+        - System
+      summary: >-
+        If false or no parameter exists, connection processing can not be
+        performed while updating the device list.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: address
+          schema:
+            type: string
+          required: true
+          description: Specifies Bluetooth address
+  /v1/system/disconnectBluetoothDevice:
+    get:
+      tags:
+        - System
+      summary: >-
+        This API response is issued immediately after disconnect request is
+        accepted.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/getFuncStatus:
+    get:
+      tags:
+        - System
+      summary: >-
+        For retrieving setup/information of overall system function. Parameters
+        are readable only when corresponding functions are available in
+        “func_list” of /system/getFeatures
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      auto_power_standby:
+                        type: boolean
+                        description: Returns whether or not Auto Power Standby is enabled
+                      ir_sensor:
+                        type: boolean
+                        description: Returns whether or not IR sensor is available
+                      speaker_a:
+                        type: boolean
+                        description: Returns whether or not Speaker A is available
+                      speaker_b:
+                        type: boolean
+                        description: Returns whether or not Speaker B is available
+                      headphone:
+                        type: boolean
+                        description: Returns whether or not headphone is connected
+                      dimmer:
+                        type: integer
+                        description: >-
+                          Returns Dimmer setting number. Returns -1 if it’s Auto
+                          Dimmer,and 0 or higher if its’ manual setup
+                      zone_b_volume_sync:
+                        type: boolean
+                        description: >-
+                          Returns whether Zone B volume sync Zone A volume or
+                          not.
+                      hdmi_out_1:
+                        type: boolean
+                        description: Returns output setting of HDMI OUT 1 terminal
+                      hdmi_out_2:
+                        type: boolean
+                        description: Returns output setting of HDMI OUT 2 terminal
+                      hdmi_out_3:
+                        type: boolean
+                        description: Returns output setting of HDMI OUT 3 terminal.
+                      auto_play:
+                        type: boolean
+                        description: Returns setting of Auto Play
+                      speaker_pattern:
+                        type: integer
+                        description: >-
+                          Returns speaker setting pattern numberValues:
+                          1～Speaker setting pattern number that can be acquired
+                          with /system/getFeatures
+                      party_mode:
+                        type: boolean
+                        description: Returns status of Party Mode
+  /v1/system/setAutoPowerStandby:
+    get:
+      tags:
+        - System
+      summary: >-
+        For setting Auto Power Standby status. Actual operations/reactions of
+        enabling Auto Power Standby depend on each Device
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Auto Power Standby status
+  /v1/system/setIrSensor:
+    get:
+      tags:
+        - System
+      summary: For setting remote control IR sensor
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies setting of IR sensor
+  /v1/system/setSpeakerA:
+    get:
+      tags:
+        - System
+      summary: 'For setting Speaker A status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Speaker A status
+  /v1/system/setSpeakerB:
+    get:
+      tags:
+        - System
+      summary: 'For setting Speaker B status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Speaker B status
+  /v1/system/setDimmer:
+    get:
+      tags:
+        - System
+      summary: 'For setting FL/LED Dimmer'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: value
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Setting Dimmer. Specifies -1 in case of auto setting. Specifies 0 or
+            more than 0 in case of manual setting.Auto setting is available only
+            when -1 is exists in vale range under/system/getFeatures.Value
+            Range: calculated by minimum/maximum/step values gotten via
+            /system/getFeatures
+  /v1/system/setZoneBVolumeSync:
+    get:
+      tags:
+        - System
+      summary: >-
+        For setting Party Mode. Available only when " party_mode " exists in
+        system - func_list under
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies whether or not Zone B volume sync Zone A volume.
+  /v1/system/setHdmiOut2:
+    get:
+      tags:
+        - System
+      summary: For setting HDMI OUT 2 terminal output status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies HDMI OUT 2 terminal output status
+  /v1/system/setHdmiOut3:
+    get:
+      tags:
+        - System
+      summary: For setting HDMI OUT 3 terminal output status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies HDMI OUT 3 terminal output status
+  /v1/system/getNameText:
+    get:
+      tags:
+        - System
+      summary: >-
+        For retrieving text information of Zone, Input, Sound program. If they
+        can be renamed, can retrieve text information renamed.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        description: Returns ID
+                      text:
+                        type: string
+                        description: Returns text information related to ID
+      parameters:
+        - in: query
+          name: Id
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies ID. If no ID is specified, retrieve all information of
+            Zone, Input, Sound program. Refer to “All ID List” for details
+  /v1/system/setNameText:
+    post:
+      tags:
+        - System
+      summary: 'For setting text information related to each ID of Zone, Input.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: >-
+                    Specifies ID. Input ID can be specified only when"
+                    rename_enable " is true under /system/getFeatures. Sound
+                    Program ID can not be specified.Note:If "main" is specified,
+                    Network Name is overwritten with same text information to be
+                    acceptable both MusicCast CONTROLLER (Yamaha) and Spotify
+                    App. If Network Name is changed, "main" text information is
+                    not changed.
+                text:
+                  type: string
+                  description: >-
+                    Specifies text information (UTF-8 within 64 bytes).If ""
+                    (empty text) is specified, specifies default text
+                    information.
+              required:
+                - id
+                - text
+  /v1/system/getLocationInfo:
+    get:
+      tags:
+        - System
+      summary: 'For retrieving Location information'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        description: Returns Location ID in 32-digit hex
+                      name:
+                        type: string
+                        description: Returns Location Name
+                      zone_list:
+                        type: object
+                        description: >-
+                          Returns Location setup status of each Zone.
+                          Retrievable only when eachZone is valid
+                        properties:
+                          main:
+                            type: boolean
+                            description: >-
+                              Returns whether or not Main Zone Location setup is
+                              valid
+                          zone2:
+                            type: boolean
+                            description: >-
+                              Returns whether or not Zone2 Location setup is
+                              valid
+                          zone3:
+                            type: boolean
+                            description: >-
+                              Returns whether or not Zone3 Location setup is
+                              valid
+                          zone4:
+                            type: boolean
+                            description: >-
+                              Returns whether or not Zone4 Location setup is
+                              valid
+                          stereo_pair_status:
+                            type: string
+                            description: >-
+                              Returns Stereo Pair setting statusValues : "none"
+                              / "master_left" / "master_right" / "slave_left" /
+                              "slave_right"
+  /v1/system/getStereoPairInfo:
+    get:
+      tags:
+        - System
+      summary: For retrieving Stereo Pair information
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      status:
+                        type: string
+                        description: >-
+                          Returns Stereo Pair statusValues : "none" /
+                          "master_left" / "master_right" / "slave_left" /
+                          "slave_right"
+                      pair_info:
+                        type: object
+                        description: >-
+                          Returns the other side device (Stereo Pair)
+                          information
+                        properties:
+                          alive:
+                            type: boolean
+                            description: >-
+                              Returns whether or not the other side device is
+                              alive
+                          ip_address:
+                            type: string
+                            description: Returns IP Address
+                          mac_address:
+                            type: string
+                            description: >-
+                              Returns MAC Address (Wireless Direct 12 digit
+                              ASCII)
+  /v1/system/sendIrCode:
+    get:
+      tags:
+        - System
+      summary: >-
+        For sending specific remote IR code. A Device is operated same as remote
+        IR code reception. But continuous IR code cannot be used in this
+        command. Refer to each Device’s IR code list for details
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: code
+          schema:
+            type: string
+          required: true
+          description: Specifies IR code in 8-digit hex
+  /v1/system/getRemoteInfo:
+    get:
+      tags:
+        - System
+      summary: >-
+        For retrieving remote monitor information. Available only when "
+        remote_info " exists in system -func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      model_name:
+                        type: string
+                        description: >-
+                          Returns model name.Same value as /system/getDeviceInfo
+                          - model_nameEx : "RX-V479" / "HTR-4068" / ... /
+                          "WXC-50" / "UNKNOWN"
+                      destination:
+                        type: string
+                        description: >-
+                          Returns Device’s destination region code.Same value as
+                          /system/getDeviceInfo - destinationValues: "J" / "U" /
+                          "C" / "R" / "B" / "G" / "BG" / "T" / "A" / "L" / "K" /
+                          "E" / "V" / "F" / "P" / "S" / "H"
+                      manufacture:
+                        type: string
+                        description: “Yamaha Corporation”
+                      system_version:
+                        type: number
+                        description: >-
+                          Returns System Version .Same as /system/getDeviceInfo
+                          - system_version
+                      api_version:
+                        type: number
+                        description: >-
+                          Returns API Version.Same as /system/getDeviceInfo -
+                          api_version
+                      netmodule_version:
+                        type: string
+                        description: >-
+                          Returns Network Module version.Same as
+                          /system/getDeviceInfo - netmodule_version
+                      netmodule_checksum:
+                        type: string
+                        description: >-
+                          Return check-sum of Network Module in hex.Same value
+                          as /system/getDeviceInfo - netmodule_checksum
+                      serial_number:
+                        type: string
+                        description: Returns Serial Number(16 alphanumeric characters)
+                      ip_address:
+                        type: string
+                        description: >-
+                          Returns IP Address.Same value as
+                          /system/getNetworkStatus - ip_address
+                      mac_address:
+                        type: object
+                        description: >-
+                          Returns MAC Address (12 digit ASCII).Same value as
+                          /system/getNetworkStatus - mac_address
+                        properties:
+                          wired_lan:
+                            type: string
+                            description: Returns wired MAC Address
+                          wireless_lan:
+                            type: string
+                            description: Returns wireless (Wi-Fi) MAC Address
+                          wireless_direct:
+                            type: string
+                            description: Returns wireless (Wireless Direct) MAC Address
+                          network_standby:
+                            type: string
+                            description: >-
+                              Returns setup of Network Standby.Same value as
+                              /system/getNetworkStandby - network_standby Values
+                              : "off" / "on" / "auto"
+                          main:
+                            type: object
+                            description: Returns Main Zone related information
+                            properties:
+                              power:
+                                type: string
+                                description: >-
+                                  Returns power status.Same value as
+                                  /main/getStatus - power Value : "on" /
+                                  "standby"
+                              input:
+                                type: string
+                                description: >-
+                                  Returns selected Input ID.Same value as
+                                  /main/getStatus - inputValues: Input IDs
+                                  gotten via /system/getFeatures
+                              zone2:
+                                type: object
+                                description: >-
+                                  Returns information related to Zone2. This
+                                  data format is same as
+                                properties: {}
+  /v1/system/requestNetworkReboot:
+    get:
+      tags:
+        - System
+      summary: >-
+        For requesting Network module reboot. Available only when "
+        network_reboot " exists in system -func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/requestSystemReboot:
+    get:
+      tags:
+        - System
+      summary: >-
+        For requesting System reboot. Available only when " system_reboot "
+        exists in system - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/getAdvancedFeatures:
+    get:
+      tags:
+        - System
+      summary: Get additional information about the functions installed in the device.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      web_settings_list:
+                        type: array
+                        description: >-
+                          Returns the items displayed on the Web Settings
+                          screen. Items not to be displayed are not
+                          returned.Values : "network_name" / "network_settings"
+                          / "airplay" / "firmware_update"  /  "standby"  / 
+                          "mac_filter"  /  "licenses"  /"backup_restore" /
+                          "advanced_settings"
+                        items:
+                          type: string
+                      advanced_settings_list:
+                        type: array
+                        description: >-
+                          If  web_settings_list  has  advanced_settings,  it 
+                          returns information about that display.
+                          If there is no, this parameter does not exist.
+                          Returns the display items of the YXC version Advanced Settings screen.
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              description: >-
+                                Returns items displayed on the Advanced Settings screen. 
+                                Values : "system_reboot" / "auto_play" / "ir_sensor"
+                            link_list:
+                              type: array
+                              description: >-
+                                Returns information on whether to display on the Advanced Settings screen.
+                                "for_websettings" is displayed when linked from Web Settings "for_musiccast_app" 
+                                is displayed when it is linked from MusicCast App
+                                Values: "for_websettings" / "for_musiccast_app"
+                              items:
+                                type: string
+                                enum:
+                                  - for_websettings
+                                  - for_musiccast_app
+  /v1/system/setAutoPlay:
+    get:
+      tags:
+        - System
+      summary: >-
+        For setting Auto Play of device. Available only when " auto play
+        function " exists in system -func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/system/setSpeakerPattern:
+    get:
+      tags:
+        - System
+      summary: >-
+        For setting speaker of device. Available only when " speaker_pattern
+        function " exists in system -func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Speaker pattern number.Values : 1～speaker_pattern number
+            from /system/getFeatures
+  '/v1/{zone}/getStatus':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For retrieving basic information of each Zone like power, volume, input
+        and so on
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      power:
+                        type: string
+                        description: 'Returns power statusValues: "on" / "standby"'
+                      sleep:
+                        type: integer
+                        description: >-
+                          Returns Sleep Timer setup value (unit in
+                          minutes)Values: 0 / 30 / 60 / 90 / 120
+                      volume:
+                        type: integer
+                        description: >-
+                          Returns volume valueValue Range: calculated by
+                          minimum/maximum/step values gotten
+                          via/system/getFeatures
+                      mute:
+                        type: boolean
+                        description: Returns mute status
+                      max_volume:
+                        type: integer
+                        description: >-
+                          Returns Max Volume setupValue Range: calculated by
+                          minimum/maximum/step values gotten
+                          via/system/getFeatures
+                      input:
+                        type: string
+                        description: >-
+                          Returns selected Input IDValues: Input IDs gotten via
+                          /system/getFeatures
+                      input_text:
+                        type: string
+                        description: Returns text information selected Input ID
+                      distribution_enable:
+                        type: boolean
+                        description: >-
+                          Returns whether or not current Input is distributable
+                          status
+                      sound_program:
+                        type: string
+                        description: >-
+                          Returns selected Sound Program IDValues: Sound Program
+                          IDs gotten via /system/getFeatures
+                      surr_decoder_type:
+                        type: string
+                        description: >-
+                          Returns selected Surround Decoder TypeValues: Surround
+                          Decoder Type gotten via /system/getFeatures
+                      surround_3d:
+                        type: boolean
+                        description: Returns 3D Surround status
+                      direct:
+                        type: boolean
+                        description: Returns Direct status
+                      pure_direct:
+                        type: boolean
+                        description: Returns Pure Direct status
+                      enhancer:
+                        type: boolean
+                        description: Returns Enhancer status
+                      tone_control:
+                        type: object
+                        description: Returns Tone Control status
+                        properties:
+                          mode:
+                            type: string
+                            description: >-
+                              Returns Mode type. Available on after API version
+                              1.15Values: what is gotten via /system/getFeatures
+                          bass:
+                            type: integer
+                            description: >-
+                              Returns Bass statusValue Range: calculated by
+                              minimum/maximum/step values gotten via
+      parameters:
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/getSoundProgramList':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For retrieving a list of Sound Program available in each Zone. It is
+        possible for the list contents to be dynamically changed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      sound_program_list:
+                        type: array
+                        description: Returns a list of selectable sound program
+                        items:
+                          type: string
+      parameters:
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/setPower':
+    get:
+      tags:
+        - Zone
+      summary: For setting power status of each Zone
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: power
+          schema:
+            type: string
+          required: true
+          description: 'Specifies power statusValues: "on" / "standby" / "toggle"'
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setSleep':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        With Zone B enabled Devices, target Zone is described as Master Power,
+        but Main Zone is used to set it up via YXC
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: sleep
+          schema:
+            type: integer
+          required: true
+          description: 'Specifies Sleep Time (unit in minutes)Values: 0 / 30 / 60 / 90 / 120'
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setVolume':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting volume in each Zone. Values of specifying range and steps
+        are different. There are some Devices that cannot allow this value to be
+        go up to Device’s maximum volume.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: volume
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies volume valueValue Range: calculated by
+            minimum/maximum/step values gotten via /system/getFeatures(Available
+            on and after API Version 1.17) "up" / "down"
+        - in: query
+          name: step
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies volume step value if the volume is “up” or “down”. If
+            nothing specified, minimum step value is used implicitly. (Available
+            on and after API Version 1.17)Values: Value range calculated by
+            minimum/maximum/step valuesgotten via /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setMute':
+    get:
+      tags:
+        - Zone
+      summary: For setting mute status in each Zone
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifying mute status
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setInput':
+    get:
+      tags:
+        - Zone
+      summary: 'For selecting each Zone input'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: input
+          schema:
+            type: string
+          required: true
+          description: 'Specifies Input IDValues: Input IDs gotten via /system/getFeatures'
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies select mode. If no parameter is specified, actions of
+            input change depend on a Device’s specificationValue:
+            "autoplay_disabled" (Restricts Auto Play of Net/USBrelated Inputs).
+            Available on and after API Version 1.12
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/setSoundProgram':
+    get:
+      tags:
+        - Zone
+      summary: 'For selecting Sound Programs'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: program
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies Sound Program IDValues: Sound Program IDs gotten via
+            /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/set3dSurround':
+    get:
+      tags:
+        - Zone
+      summary: 'For setting 3D Surround status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies 3D Surround status
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setDirect':
+    get:
+      tags:
+        - Zone
+      summary: 'For setting Direct status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Direct status
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setPureDirect':
+    get:
+      tags:
+        - Zone
+      summary: 'For setting Pure Direct status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Pure Direct status
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setEnhancer':
+    get:
+      tags:
+        - Zone
+      summary: 'For setting Enhancer status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Enhancer status
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setToneControl':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting Tone Control in each Zone. Values of specifying range and
+        steps are different.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies Mode setting. If no parameter is specified, current
+            Modesetting is not changed.
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setEqualizer':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting Equalizer in each Zone. Values of specifying range and steps
+        are different.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies Mode setting. If no parameter is specified, current Mode
+            setting is not changed.Regardless of the Mode setting, low/mid/high
+            setting can be changed, but valid only when Mode setting is
+            "manual".Values: Values gotten via /system/getFeatures
+        - in: query
+          name: low
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies Low valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: query
+          name: mid
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies Mid valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: query
+          name: high
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies High valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setBalance':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting L/R Balance in each Zone’s speaker. Values of specifying
+        range and steps are different.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: value
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies L/R Balance value. Negative values are for left side,
+            positive values are for right side balance.Values: Value range
+            calculated by minimum/maximum/step valuesgotten via
+            /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setDialogueLevel':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting Dialogue Level in each Zone. Values of specifying range and
+        steps are different.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: value
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Dialogue Level valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setDialogueLift':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        For setting Dialogue Lift in each Zone. Values of specifying range and
+        steps are different.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: value
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Dialogue Lift valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setClearVoice':
+    get:
+      tags:
+        - Zone
+      summary: For setting Clear Voice in each Zone.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Clear Voice setting
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setSubwooferVolume':
+    get:
+      tags:
+        - Zone
+      summary: For setting Subwoofer Volume in each Zone.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: volume
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies volume valueValues: Value range calculated by
+            minimum/maximum/step values gotten via /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/setBassExtension':
+    get:
+      tags:
+        - Zone
+      summary: For setting Bass Extension in each Zone.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies Bass Extension setting
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: >-
+            Specifies target zone. Available for zones with this functionValues:
+            "main" / "zone2" / "zone3" / "zone4"
+  '/v1/{zone}/getSignalInfo':
+    get:
+      tags:
+        - Zone
+      summary: For retrieving current playback signal information in each Zone
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      audio:
+                        type: object
+                        description: Returns Audio related information
+                        properties:
+                          error:
+                            type: integer
+                            description: 'Returns error information Values:0: No Error'
+      parameters:
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/prepareInputChange':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        MusicCast CONTROLLER executes this API when an input icon is selected in
+        a Room, right before sending various APIs (of retrieving list
+        information etc.) regarding selecting input
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: input
+          schema:
+            type: string
+          required: true
+          description: 'Specifies Input IDValues: Input IDs gotten via /system/getFeatures'
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/recallScene':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when "scene" exists in zone – func_list of
+        /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies scene numberValues: Scene number gotten via
+            /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/setContentsDisplay':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when " contents_display " exists in zone – func_list of
+        /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: >-
+            Specifies display status of screenValues: ture（enable）,
+            false（disable）
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/controlCursor':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when " cursor  " exists in zone – func_list of
+        /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies key to be executedValues: Cursor_list gotten via
+            /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/controlMenu':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when " menu " exists in zone – func_list of
+        /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: menu
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies key to be executedValues: Menu_list gotten via
+            /system/getFeatures
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/setActualVolume':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when " actual_volume " exists in zone – func_list of
+        /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  '/v1/{zone}/setAudioSelect':
+    get:
+      tags:
+        - Zone
+      summary: >-
+        It is valid only when " surr_decoder_type " exists in zone – func_list
+        of /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target ZoneValues: "main" / "zone2" / "zone3" / "zone4"'
+  /v1/tuner/getPresetInfo:
+    get:
+      tags:
+        - Tuner
+      summary: For retrieving Tuner preset information
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      preset_info:
+                        type: array
+                        description: >-
+                          Returns preset information. A number of array elements
+                          is to be retrievedvia /system/getFeature
+                        items:
+                          type: object
+                          properties:
+                            band:
+                              type: string
+                              description: >-
+                                Returns band information. "unknown" when no
+                                presetsValues: "am" / "fm" / "dab" / "unknown"
+                            number:
+                              type: integer
+                              description: >-
+                                Returns;frequency (unit in kHz) (band = AM or
+                                FM) Station ID (band = DAB)0 when there’s no
+                                presets
+                            hd_program:
+                              type: integer
+                              description: Reserved
+                            text:
+                              type: string
+                              description: Reterns text information of FM(RDS) or DAB
+                            func_list:
+                              type: array
+                              description: >-
+                                Returns a list of valid functions for Preset.
+                                (Recall/Store functions are always valid without
+                                specifically listed here)Values: "clear" /
+                                "move"
+                              items:
+                                type: string
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifying a band. Values depend on Preset Type gotten
+            via/system/getFeaturesValues: "common" (common), "am" / "fm" / "dab"
+            (separate)
+  /v1/tuner/getPlayInfo:
+    get:
+      tags:
+        - Tuner
+      summary: For retrieving playback information of Tuner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      band:
+                        type: string
+                        description: 'Returns current BandValues: "am" / "fm" / "dab'
+                      auto_scan:
+                        type: boolean
+                        description: Returns Auto Scan (Up or Down) status
+                      auto_preset:
+                        type: boolean
+                        description: Returns Auto Preset execution status
+                      am:
+                        type: object
+                        description: Returns AM related information
+                        properties:
+                          preset:
+                            type: integer
+                            description: >-
+                              Returns current preset number. 0 when there’s no
+                              presetsValues: 0 (no presets), or one in the range
+                              gotten via /system/getFeatures
+                          freq:
+                            type: integer
+                            description: Returns frequency (unit in kHz)
+                          tuned:
+                            type: boolean
+                            description: Returns Tuned status
+                          fm:
+                            type: object
+                            description: Returns FM related information
+                            properties:
+                              preset:
+                                type: integer
+                                description: >-
+                                  Returns current preset number. 0 when there’s
+                                  no presetsValues: 0 (no presets), or one in
+                                  the range gotten via /system/getFeatures
+                              freq:
+                                type: integer
+                                description: Returns frequency (unit in kHz).
+                              tuned:
+                                type: boolean
+                                description: Returns Tuned status
+                              audio_mode:
+                                type: string
+                                description: 'Returns Audio ModeValues: "mono" / "stereo"'
+                              rds:
+                                type: object
+                                description: >-
+                                  Returns RDS information. Available only when
+                                  RDS is valid
+                                properties:
+                                  program_type:
+                                    type: string
+                                  program_service:
+                                    type: string
+                                  radio_text_a:
+                                    type: string
+                                  radio_text_b:
+                                    type: string
+                              dab:
+                                type: object
+                                properties:
+                                  preset:
+                                    type: integer
+                                  id:
+                                    type: integer
+                                  status:
+                                    type: string
+                                  freq:
+                                    type: integer
+                                  category:
+                                    type: string
+                                  audio_mode:
+                                    type: string
+                                  bit_rate:
+                                    type: integer
+                                  quality:
+                                    type: integer
+                                  tune_aid:
+                                    type: integer
+                                  off_air:
+                                    type: boolean
+                                  dab_plus:
+                                    type: boolean
+                                  program_type:
+                                    type: string
+                                  ch_label:
+                                    type: string
+                                  service_label:
+                                    type: string
+                                  dls:
+                                    type: string
+                                  ensemble_label:
+                                    type: string
+                                  initial_scan_progress:
+                                    type: integer
+                                  total_station_num:
+                                    type: integer
+                                  hd_radio:
+                                    type: object
+                                    properties: {}
+  /v1/tuner/setBand:
+    get:
+      tags:
+        - Tuner
+      summary: 'For setting Tuner Band'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: 'Specifies BandValues: "am" / "fm" / "dab"'
+  /v1/tuner/setFreq:
+    get:
+      tags:
+        - Tuner
+      summary: 'For setting Tuner frequency'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: 'Specifies BandValues : "am" / "fm"'
+        - in: query
+          name: tuning
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies a tuning method. Use "tp_up" and "tp_down" only when Band
+            is RDSValues: "up" / "down" / "cancel" / "auto_up" / "auto_down" /
+            "tp_up" /"tp_down" / "direct"
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: false
+          description: Specifies frequency (unit in kHz). Valid only when tuning is"direct"
+  /v1/tuner/recallPreset:
+    get:
+      tags:
+        - Tuner
+      summary: 'For recalling a Tuner preset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: zone
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies station recalling zone. This causes input change in
+            specified zoneValues: "main" / "zone2" / "zone3" / "zone4"
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies Band type. Depending on Preset Type gotten
+            via/system/getFeatures, specifying value is differentValues:
+            "common" (band common) / "am" / "fm" / "dab" (separate)
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Preset numberValue: one in the range gotten via
+            /system/getFeatures
+  /v1/tuner/switchPreset:
+    get:
+      tags:
+        - Tuner
+      summary: This API is available on and after API Version 1.17.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: dir
+          schema:
+            type: string
+          required: true
+          description: 'Specifies change direction of presetValues: "next" / "previous"'
+  /v1/tuner/storePreset:
+    get:
+      tags:
+        - Tuner
+      summary: For registering current station to a preset
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifying a preset numberValue: one in the range gotten via
+            /system/getFeatures
+  /v1/tuner/clearPreset:
+    get:
+      tags:
+        - Tuner
+      summary: 'For clearing Tuner preset.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies Band. Values depend on Preset Type gotten
+            via/system/getFeaturesValues: "common" (common), "am" / "fm" / "dab"
+            (separate)
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Preset numberValues: one in the range gotten via
+            /system/getFeatures
+  /v1/tuner/startAutoPreset:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For starting Auto Preset. Available only when "fm_auto_preset" exists in
+        tuner - func_list under
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: 'Specifies Band.Value : "fm"'
+  /v1/tuner/cancelAutoPreset:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For canceling Auto Preset. Available only when "fm_auto_preset" exists
+        in tuner - func_list under
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: 'Specifies Band.Value : "fm"'
+  /v1/tuner/movePreset:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For example, if excute movePreset?from=4&to=2 for list {[A], [B], [C],
+        [D], [E] ...}, list is arranged as {[A], [D], [B], [C], [E] ...}.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: band
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies Band. Values depend on Preset Type gotten
+            via/system/getFeaturesValues: "common" (common), "am" / "fm" / "dab"
+            (separate)
+        - in: query
+          name: from
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies source preset numberValues: one in the range gotten via
+            /system/getFeatures
+        - in: query
+          name: to
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies destination preset numberValues: one in the range gotten
+            via /system/getFeatures
+  /v1/tuner/startDabInitialScan:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For starting DAB Initial Scan. Available only when " dab_initial_scan "
+        exists in tuner - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/tuner/cancelDabInitialScan:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For canceling DAB Initial Scan. Available only when " dab_initial_scan "
+        exists in tuner - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/tuner/setDabTuneAid:
+    get:
+      tags:
+        - Tuner
+      summary: >-
+        For executing DAB Tune Aid. Available only when " dab_tune_aid " exists
+        in tuner - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: action
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies action of Tune Aid. "stop" / "up" / "down" are available
+            only when excuting Tuner Aid.Values : "start" / "stop" / "up" /
+            "down"
+  /v1/tuner/setDabService:
+    get:
+      tags:
+        - Tuner
+      summary: For selecting DAB Service. Available only when DAB is valid to use
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: dir
+          schema:
+            type: string
+          required: true
+          description: 'Specifies change direction of servicesValues: "next" / "previous"'
+  /v1/netusb/getPresetInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For retrieving preset information. Presets are common use among Net/USB
+        related input sources
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      preset_info:
+                        type: array
+                        description: >-
+                          Returns preset info. Element number of an array can be
+                          gotten viasystem/getFeatures
+                        items:
+                          type: object
+                          properties:
+                            input:
+                              type: string
+                              description: >-
+                                Returns Input ID. Returns "unknown" if no
+                                presets available
+                            text:
+                              type: string
+                              description: >-
+                                Returns text info. Returns "" (empty text) if no
+                                presets available
+                            attribute:
+                              type: integer
+                              description: Reserved
+                            func_list:
+                              type: array
+                              description: >-
+                                Returns a list of valid functions for Preset.
+                                (Recall/Store functions are always valid without
+                                specifically listed here)Values: "clear" /
+                                "move"
+                              items:
+                                type: string
+  /v1/netusb/getPlayInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For retrieving playback information'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      input:
+                        type: string
+                        description: >-
+                          Returns current Net/USB related Input ID Refer to “All
+                          ID List” for details
+                      play_queue_type:
+                        type: string
+                        description: Reserved
+                      playback:
+                        type: string
+                        description: >-
+                          Returns playback statusValues: "play" / "stop" /
+                          "pause" / "fast_reverse" / "fast_forward"
+                      repeat:
+                        type: string
+                        description: >-
+                          Returns repeat setting status Value: "off" / "one" /
+                          "all"
+                      shuffle:
+                        type: string
+                        description: >-
+                          Returns shuffle setting statusValues: "off" / "on" /
+                          "songs" / "albums"
+                      repeat_available:
+                        type: array
+                        description: >-
+                          Returns current settable repeat setting (Available on
+                          after API version 1.19)Values: "off" / "one" / "all"
+                        items:
+                          type: string
+                      shuffle_available:
+                        type: array
+                        description: >-
+                          Returns current settable shuffle setting (Available on
+                          after API version 1.19)Values: "off" / "on" / "songs"
+                          / "albums"
+                        items:
+                          type: string
+                      play_time:
+                        type: integer
+                        description: >-
+                          Returns current playback time (unit in second).
+                          Returns -60000 if playback time is invalidValue Range:
+                          -60000 (invalid) / -59999 ~ 59999 (valid)
+                      total_time:
+                        type: integer
+                        description: >-
+                          Returns total playback time (unit in second). Returns
+                          0 if total time is not available or invalidValue
+                          Range: 0 ~ 59999
+                      artist:
+                        type: string
+                        description: >-
+                          Returns artist name.Returns station name if the input
+                          is Net Radio / Pandora / radiko. Returns station
+                          name/artist name if the input is Napster (Radio).If
+                          Net Radio is airable.radio, "(location / language)"
+                          will be appended to the station name.Returns ad name
+                          if Pandora playbacks ad contents.If input is MC Link,
+                          returns master’s internal content info or Room
+  /v1/netusb/setPlayback:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For controlling playback status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: playback
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies playback statusValues: "play" / "stop" / "pause" /
+            "play_pause" / "previous" / "next" / "fast_reverse_start" /
+            "fast_reverse_end" / "fast_forward_start" /"fast_forward_end"
+  /v1/netusb/setPlayPosition:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For setting track play position. This API is available only when input
+        is Server.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: position
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies play position (sec)Value : no fewer than total_time gotten
+            via getPlayInfo, nor more than 0
+  /v1/netusb/setRepeat:
+    get:
+      tags:
+        - Network/USB
+      summary: For setting repeat. Available on after API version 1.19.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/netusb/setShuffle:
+    get:
+      tags:
+        - Network/USB
+      summary: For setting shuffle. Available on after API version 1.19.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies the shuffle settingValue : "off" / "on" / "songs" /
+            "albums"
+  /v1/netusb/toggleRepeat:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For toggling repeat setting. No direct / discrete setting commands
+        available
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/netusb/toggleShuffle:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For toggling shuffle setting. No direct / discrete setting commands
+        available
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/netusb/getListInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For retrieving list information. Basically this info is available to all
+        relevant inputs, not limited to or independent from current input
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      input:
+                        type: string
+                        description: >-
+                          Specifies target Input ID. (Available on and after API
+                          Version 1.17)
+                      menu_layer:
+                        type: integer
+                        description: 'Returns menu layerValue Range: 0 - 15'
+                      max_line:
+                        type: integer
+                        description: >-
+                          Returns max row number of the listValue Range: 0 -
+                          65000
+                      index:
+                        type: integer
+                        description: Returns the reference index of the list
+                      playing_index:
+                        type: integer
+                        description: >-
+                          Returns the index number in a list that is currently
+                          in playback. If no listelement has playback status, or
+                          playback status wasn’t found, returns -1
+                      menu_name:
+                        type: string
+                        description: Returns menu name
+                      list_info:
+                        type: array
+                        description: >-
+                          Returns list info with the row number size specified
+                          by Request Parameter. Returns empty data if index or
+                          size wasn’t specified. If the max row number is
+                          reached in the middle of this list info, the list ends
+                          atthe max row.
+                        items:
+                          type: object
+                          properties:
+                            text:
+                              type: string
+                              description: Returns text info to display
+      parameters:
+        - in: query
+          name: list_id
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies list ID. If nothing specified, "main" is chosen implicitly
+            Values: "main" (common for all Net/USB sources)"auto_complete"
+            (Pandora)
+  /v1/netusb/setListControl:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For control a list. Controllable list info is not limited to or
+        independent from current input
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: list_id
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies list ID. If nothing specified, "main" is chosen implicitly
+            Values: "main" (common for all Net/USB sources)"auto_complete"
+            (Pandora) "search_artist" (Pandora)"search_track" (Pandora)
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies list transition type. "select" is to enter and get into
+            one deeper layer than the current layer where the element specified
+            by the index belongs to. "play" is to start playback current index
+            element, "return" is to go back one upper layer than
+            current."select" and "play" needs to specify an index at the same
+            time.
+  /v1/netusb/setSearchString:
+    post:
+      tags:
+        - Network/USB
+      summary: >-
+        For setting search text. Specifies string executing this API before
+        select an element with its attribute being “Capable of Search” or
+        retrieve info about searching list(Pandora).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                list_id:
+                  type: string
+                  description: >-
+                    Specifies list ID. If nothing specified, "main" is chosen
+                    implicitly Values : "main" (All)"auto_complete"
+                    (Pandora)"search_artist" (Pandora) "search_track" (Pandora)
+                string:
+                  type: string
+                  description: Setting search text
+                index:
+                  type: integer
+                  description: >-
+                    Specifies an element position in the list being selected
+                    (offset from the beginning of the list).Valid only when the
+                    list_id is "main" Specifies index an element with its
+                    attribute being "Capable of Search" Controls same as
+                    setListControl "select" are to work with the index an
+                    element specified. If no index is specified, non-actionsof
+                    select
+              required:
+                - string
+  /v1/netusb/recallPreset:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For recalling a content preset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: zone
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies station recalling zone. This causes input change in
+            specified zoneValues: "main" / "zone2" / "zone3" / "zone4"
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Preset numberValue: one in the range gotten via
+            /system/getFeatures
+  /v1/netusb/storePreset:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        input sources. Comfirm the result whether register to a preset or not
+        via netusb |- preset_control (11.3 Details of event data).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifying a preset numberValue: one in the range gotten via
+            /system/getFeatures
+  /v1/netusb/clearPreset:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For clearing Preset'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies Preset numberValues: one in the range gotten via
+            /system/getFeatures
+  /v1/netusb/movePreset:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For example, if excute movePreset?from=4&to=2 for list {[A], [B], [C],
+        [D], [E] ...}, list is arranged as {[A], [D], [B], [C], [E] ...}.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: from
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies source preset numberValues: one in the range gotten via
+            /system/getFeatures
+        - in: query
+          name: to
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies destination preset numberValues: one in the range gotten
+            via /system/getFeatures
+  /v1/netusb/getSettings:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For retrieving setup of Net/USB'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      qobuz:
+                        type: object
+                        description: >-
+                          Returns information related to Qobuz.Retrievable only
+                          when products are equipped with Qobuz functions.
+                        properties:
+                          quality:
+                            type: object
+                            description: Returns information related to Streaming Quality
+                            properties:
+                              value:
+                                type: string
+                                description: >-
+                                  Returns current Streaming QualityValues:
+                                  "hr_192_24" (HiRes - 24bits / up to 192kHz)
+                                  "hr_96_24" (HiRes - 24bits / up to 96kHz)
+                                  "cd_44_16" (CD - 16bits / 44.1kHz)"mp3_320"
+                                  (MP3 - 320kbps)
+                              value_list:
+                                type: array
+                                description: Returns a list of Streaming Quality available
+                                items:
+                                  type: object
+                                  properties:
+                                    value:
+                                      type: string
+                                      description: >-
+                                        Returns valueValues: "hr_192_24" /
+                                        "hr_96_24" / "cd_44_16" / "mp3_320"
+                                    attribute:
+                                      type: integer
+                                      description: >-
+                                        Returns attribute info. Attributes are
+                                        expressed as OR of bit field as
+  /v1/netusb/setQuality:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For setting the reproduction quality of streaming. Refer to available
+        Input/setting value via
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: input
+          schema:
+            type: string
+          required: true
+          description: 'Specifies target Input IDValues: "qobuz"'
+        - in: query
+          name: value
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies reproduction quality. Refer to available value in each
+            input via /netusb/getSettingsValues: "hr_192_24" / "hr_96_24" /
+            "cd_44_16" / "mp3_320"
+  /v1/netusb/getRecentInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For retrieving playback history. History is shared among all Net/USB
+        Input sources.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      recent_info:
+                        type: array
+                        description: >-
+                          Returns playback history. Element number of an array
+                          can be gotten viasystem/getFeatures
+                        items:
+                          type: object
+                          properties:
+                            input:
+                              type: string
+                              description: Returns Input ID
+                            text:
+                              type: string
+                              description: Returns text information
+                            albumart_url:
+                              type: string
+                              description: >-
+                                Returns a URL to retrieve album art data.
+                                Returns "" (empty text) if noURL is available.
+                            play_count:
+                              type: integer
+                              description: >-
+                                Returns number of playback count. Playback count
+                                is cleard when it’scleared in playback history.
+                            attribute:
+                              type: integer
+                              description: Reserved
+  /v1/netusb/recallRecentItem:
+    get:
+      tags:
+        - Network/USB
+      summary: For recalling a content via playback history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: zone
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies recalling zone. This causes input change in specified
+            zoneValues: "main" / "zone2" / "zone3" / "zone4"
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies number of memorable playback history.Values: one in the
+            range gotten via /system/getFeatures
+  /v1/netusb/clearRecentInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: For clearing all recent history informaiton
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/netusb/managePlay:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For special processing for track'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies type of special processing Vaule:"add_bookmark" (Net Radio
+            / TIDAL / Deezer) "add_track" (Napster / Pandora / JUKE / Qobuz)
+            "add_album" (Napster / JUKE) "add_channel_track" (Pandora)
+            "add_channel_artist" (Pandora)"add_playlist" (Qobuz)
+            "add_to_playlist" (TIDAL / Deezer) "thumbs_up" (Pandora)
+            "thumbs_down" (Pandora) "mark_tired" (Pandora)
+        - in: query
+          name: bank
+          schema:
+            type: integer
+          required: false
+          description: Reserved
+        - in: query
+          name: timeout
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies timeout duration(ms) for this API process. If specifies 0,
+            treat as maximum valeValue: 0 ～ 60000
+  /v1/netusb/manageList:
+    get:
+      tags:
+        - Network/USB
+      summary: 'For special processing for list'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: list_id
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies list ID. If nothing specified, "main" is chosen
+            implicitly. Values : "main" (All)"auto_complete"
+            (Pandora)"search_artist" (Pandora) "search_track" (Pandora)
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies type of special processing Value:"add_bookmark" (Net Radio
+            / TIDAL / Deezer) "add_track" (Napster / JUKE / Qobuz) "add_album"
+            (Napster / JUKE / Qobuz) "add_artist" (Qobuz)"add_channel" (Napster
+            / Pandora) "add_playlist" (Qobuz)"remove_bookmark" (Net Radio /
+            TIDAL / Deezer) "remove_track" (Napster / JUKE / Qobuz)
+            "remove_album" (Napster / JUKE / Qobuz) "remove_artist"
+            (Qobuz)"remove_channel" (Napster / Pandora) "remove_playlist"
+            (Napster / Qobuz) "remove_from_playlist" (TIDAL / Deezer)
+            "end_auto_complete" (Pandora)"end_auto_complete" must be excuted
+            when make a Auto Complete window (Pandora) disappear.(certification
+            requirement)
+        - in: query
+          name: index
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies the reference index (offset from the beginning of the
+            list). No parameter set if type is "end_auto_complete"Vaule: 0 ~
+            64999
+        - in: query
+          name: zone
+          schema:
+            type: string
+          required: false
+          description: >-
+            Specifies recalling zone. This causes input change in specified zone
+            Available only below case.1) list_id is any one of "auto_complete" /
+            "search_artist" / "search_track", and type is "add_channel"If
+            nothing specified, "main" is chosen implicitly.Values: "main" /
+            "zone2" / "zone3" / "zone4"
+        - in: query
+          name: bank
+          schema:
+            type: integer
+          required: false
+          description: Reserved
+        - in: query
+          name: timeout
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies timeout duration(ms) for this API process. If specifies 0,
+            treat as maximum valeValue: 0 ～ 60000
+  /v1/netusb/getPlayDescription:
+    get:
+      tags:
+        - Network/USB
+      summary: For retrieving track’s detail information
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      description:
+                        type: string
+                        description: Returns detail information
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies type of special processingValue : "why_this_song"
+            (Pandora)
+        - in: query
+          name: timeout
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies timeout duration(ms) for this API process. If specifies 0,
+            treat as maximum valeValue: 0 ～ 60000
+  /v1/netusb/setListSortOption:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For setting List sorting method. Retrieve List information via
+        /netusb/getListInfo after setting.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: input
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies target Input ID. Controls for setListControl are to work
+            with the input specified hereValue : "pandora"
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies sorting methodValue : values gotten via
+            /system/getFeatures "sort_option_list"If Input is Pandora and
+            there’s no "sort_option_list", only "date" / "alphabet" is
+            selectable.
+  /v1/netusb/getAccountStatus:
+    get:
+      tags:
+        - Network/USB
+      summary: For retrieving account information registered on Device
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      service_list:
+                        type: array
+                        description: Returns a list of Streaming Service
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              description: >-
+                                Returns current Input ID Refer to “All ID List”
+                                for details
+  /v1/netusb/getServiceInfo:
+    get:
+      tags:
+        - Network/USB
+      summary: >-
+        For retrieving information of various Streaming Service. The combination
+        of Input/Type is available as follows;
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: input
+          schema:
+            type: string
+          required: true
+          description: 'Specifies target Input ID.Value: "pandora" / "napster"'
+        - in: query
+          name: type
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies type of retrieving info Value:"account_list" (Pandora)
+            "licensing" (Napster / Pandora)"activation_code" (Pandora)
+        - in: query
+          name: timeout
+          schema:
+            type: integer
+          required: true
+          description: >-
+            Specifies timeout duration(ms) for this API process. If specifies 0,
+            treat as maximum value.Value: 0 ～ 60000
+  /v1/cd/getPlayInfo:
+    get:
+      tags:
+        - CD
+      summary: For retrieving playback information of CD
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      device_status:
+                        type: string
+                        description: >-
+                          Returns current CD device statusValues: "open" /
+                          "close" / "ready" / "not_ready"
+                      playback:
+                        type: string
+                        description: >-
+                          Returns playback statusValues: "play" / "stop" /
+                          "pause" / "fast_reverse" / "fast_forward"
+                      repeat:
+                        type: string
+                        description: >-
+                          Returns repeat setting statusValue: "off" / "one" /
+                          "all" / "folder" / "a-b"
+                      shuffle:
+                        type: string
+                        description: >-
+                          Returns shuffle setting statusValues: "off" / "on" /
+                          "folder" / "program"
+                      repeat_available:
+                        type: array
+                        description: >-
+                          Returns current settable repeat setting (Available on
+                          after API version 1.19)Values: "off" / "one" / "all" /
+                          "folder"
+                        items:
+                          type: string
+                      shuffle_available:
+                        type: array
+                        description: >-
+                          Returns current settable shuffle setting (Available on
+                          after API version 1.19)Values: "off" / "on" / "folder"
+                        items:
+                          type: string
+                      play_time:
+                        type: integer
+                        description: >-
+                          Returns current playback time (unit in second).Value
+                          Range: -59999 ~ 59999
+                      total_time:
+                        type: integer
+                        description: >-
+                          Returns current track total playback time (unit in
+                          second).Value Range: 0 ~ 59999
+                      disc_time:
+                        type: integer
+                        description: >-
+                          Returns CD total playback time (unit in second).Value
+                          Range: 0 ~ 59999
+                      track_number:
+                        type: integer
+                        description: >-
+                          Returns track number that is currently in playback. If
+                          no track, or playback status is complete stop, returns
+                          -1.Values: 0 ~ 512
+                      total_tracks:
+                        type: integer
+                        description: 'Returns total track numberValues: 0 ~ 512'
+                      artist:
+                        type: string
+                        description: Returns artist name.
+                      album:
+                        type: string
+                        description: Returns album name.
+                      track:
+                        type: string
+                        description: Returns track name.
+  /v1/cd/setPlayback:
+    get:
+      tags:
+        - CD
+      summary: 'For controlling playback status'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: playback
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies playback statusValues: "play" / "stop" / "pause" /
+            "previous" / "next" / "fast_reverse_start" / "fast_reverse_end" /
+            "fast_forward_start" /"fast_forward_end" / "track_select "
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: false
+          description: >-
+            Specifies target track number to playback. This parameter is valid
+            only when playback "track_select" is specified.Values: 1 ~ 512
+  /v1/cd/toggleTray:
+    get:
+      tags:
+        - CD
+      summary: For toggling CD tray Open/Close setting
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/cd/setRepeat:
+    get:
+      tags:
+        - CD
+      summary: For setting repeat. Available on after API version 1.19.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: true
+          description: 'Specifies repeatValues: "off" / "one" / "all" / "folder"'
+  /v1/cd/setShuffle:
+    get:
+      tags:
+        - CD
+      summary: For setting shuffle. Available on after API version 1.19.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: true
+          description: 'Specifies shuffleValues: "off" / "on" / "folder"'
+  /v1/cd/toggleRepeat:
+    get:
+      tags:
+        - CD
+      summary: >-
+        For toggling repeat setting. No direct / discrete setting commands
+        available
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/cd/toggleShuffle:
+    get:
+      tags:
+        - CD
+      summary: >-
+        For toggling shuffle setting. No direct / discrete setting commands
+        available
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+  /v1/clock/getSettings:
+    get:
+      tags:
+        - Clock
+      summary: For retrieving setting related to Clock function
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      auto_sync:
+                        type: boolean
+                        description: Returns clock time auto sync setting
+                      format:
+                        type: string
+                        description: >-
+                          Returns format of time displayValues : "12h" (12-hour
+                          notation) / "24h" (24-hour notation)
+                      alarm:
+                        type: object
+                        description: Returns information related to alarm function
+                        properties:
+                          alarm_on:
+                            type: boolean
+                            description: Returns alarm function status on/off
+                          volume:
+                            type: integer
+                            description: >-
+                              Returns alarm volume valueVaule Range : calculated
+                              by minimum/maximum/step value gotten
+                              via/system/getFeatures "alarm_volume"
+                          fade_interval:
+                            type: integer
+                            description: >-
+                              Returns alarm fade interval (unit in second)Vaule
+                              Range : calculated by minimum/maximum/step value
+                              gotten via/system/getFeatures "alarm_fade"
+                          fade_type:
+                            type: integer
+                            description: >-
+                              Returns alarm fade typeValue : one in the range
+                              gotten via /system/getFeatures
+                              "alarm_fade_type_num"
+                          mode:
+                            type: string
+                            description: >-
+                              Returns alarm modeValue : one gotten via
+                              /system/getFeatures "alarm_mode_list"
+                          repeat:
+                            type: boolean
+                            description: >-
+                              Returns repeat setting.This parameter is valid
+                              only when alarm mode"oneday" is specified
+                          oneday:
+                            type: object
+                            description: >-
+                              Returns detail information about alarm mode
+                              "oneday".This parameter is valid only when "oneday
+                              " exists in alarm mode
+                            properties:
+                              enable:
+                                type: boolean
+                                description: Returns whether or not "oneday" setup is valid
+                              time:
+                                type: string
+                                description: >-
+                                  Returns alarm start-up time. Format is "hhmm"
+                                  Values : hh : 00 ~ 23 (Hour)mm : 00 ~ 59
+                                  (Minute)
+                              beep:
+                                type: boolean
+                                description: Returns whether or not beep is valid
+                              playback_type:
+                                type: string
+                                description: >-
+                                  Returns playback typeValue : "resume" /
+                                  "preset"
+                              resume:
+                                type: object
+                                description: >-
+                                  Returns detail infomarion when resume is
+                                  specified. This parameteris valid only when
+                                  playback_type "resume" is specified.
+                                properties:
+                                  input:
+                                    type: string
+                                    description: Returns target Input ID to playback
+  /v1/clock/setAutoSync:
+    get:
+      tags:
+        - Clock
+      summary: >-
+        For setting clock time auto sync. Available only when "date_and_time"
+        exists in clock - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: enable
+          schema:
+            type: boolean
+          required: true
+          description: Specifies whether or not clock auto sync is valid
+  /v1/clock/setDateAndTime:
+    get:
+      tags:
+        - Clock
+      summary: >-
+        For setting date and clock time. Available only when "date_and_time"
+        exists in clock - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: date_time
+          schema:
+            type: string
+          required: true
+          description: >-
+            Specifies date and time set on device. Format is
+            "YYMMDDhhmmss".Value : YY : 00 ~ 99 (Year / 2000 ~ 2099)MM : 01 ~ 12
+            (Month)DD : 01 ~ 31 (Day)hh : 00 ~ 23 (Hour)mm : 00 ~ 59 (Minute)ss
+            : 00 ~ 59 (Second)
+  /v1/clock/setClockFormat:
+    get:
+      tags:
+        - Clock
+      summary: >-
+        For setting format of time display. Available only when " clock_format "
+        exists in clock - func_list under /system/getFeatures.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      parameters:
+        - in: query
+          name: format
+          schema:
+            type: string
+          required: true
+          description: >-
+            Returns format of time displayValues : "12h" (12-hour notation) /
+            "24h" (24-hour notation)
+  /v1/clock/setAlarmSettings:
+    post:
+      tags:
+        - Clock
+      summary: 'For setting aram function'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                alarm_on:
+                  type: boolean
+                  description: Specifies alarm function status on/off
+                volume:
+                  type: integer
+                  description: >-
+                    Specifies alarm volume valueVaule Range : calculated by
+                    minimum/maximum/step value gotten via /system/getFeatures
+                    "alarm_volume"
+                fade_interval:
+                  type: integer
+                  description: >-
+                    Specifies alarm fade interval (unit in second)Vaule Range :
+                    calculated by minimum/maximum/step value gotten via
+                    /system/getFeatures "alarm_fade"
+                fade_type:
+                  type: integer
+                  description: >-
+                    Specifies alarm fade typeValue : 1 ~ fade_type_max ( value
+                    gotten via /system/getFeatures)
+                mode:
+                  type: string
+                  description: >-
+                    Specifies alarm modeValue : one gotten via
+                    /system/getFeatures "alarm_mode_list"
+                repeat:
+                  type: boolean
+                  description: >-
+                    Specifies repeat setting.This parameter is valid only when
+                    alarmmode "oneday" is specified
+                detail:
+                  type: object
+                  description: Setting detail information of alarm function
+                  properties:
+                    day:
+                      type: string
+                      description: >-
+                        Specifies target date for alarm setting. This parameter
+                        is specified certainly when set detail parameters.Value
+                        : "oneday" / "sunday" / "monday" / "tuesday" /
+                        "wednesday " /"thursday" / "friday" / "saturday"
+                    enable:
+                      type: boolean
+                      description: Specify whether to enable/disable the alarm setting for the target day.
+                    time:
+                      type: string
+                      description: >-
+                        Specifies alarm start-up time. Format is "hhmm" Values :
+                        hh : 00 ~ 23 (Hour)mm : 00 ~ 59 (Minute)
+                    beep:
+                      type: boolean
+                      description: Specifies whether or not beep is valid.
+                    playback_type:
+                      type: string
+                      description: 'Specifies playback typeValue : "resume" / "preset"'
+                    resume:
+                      type: object
+                      description: >-
+                        Specifies detail infomarion when resume is
+                        specified.This parameter is valid only when
+                        playback_type "resume" is specified.
+                      properties:
+                        input:
+                          type: string
+                          description: >-
+                            Specifies target Input ID to playback. No playback
+                            when "none" is specified. Values :Input IDs gotten
+                            via /system/getFeatures "alarm_input_list"
+                        preset:
+                          type: object
+                          description: >-
+                            Specifies detail infomarion when preset is
+                            specified.This parameter is valid only when
+                            playback_type "preset" is specified.
+                          properties:
+                            type:
+                              type: string
+                              description: >-
+                                Specifies preset typeValues : Type gotten via
+                                /system/getFeatures "alarm_preset_list"
+                            num:
+                              type: integer
+                              description: >-
+                                Specifies preset number. Selectable preset
+                                number in each presettype is readable in
+                                /system/getFeatures.
+
+  "/v1/{zone}/setLinkControl":
+    get:
+      tags:
+        - Zone
+      summary: For setting Link Control in each Zone.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      parameters:
+        - in: query
+          name: control
+          schema:
+            type: string
+          required: true
+          description: "Specifies Link Control settingValues: Values gotten via
+            /system/getFeatures"
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zone. Available for zones with this
+            functionValues: "main" / "zone2" / "zone3" / "zone4"'
+  "/v1/{zone}/setLinkAudioDelay":
+    get:
+      tags:
+        - Zone
+      summary: For setting Link Audio Delay in each Zone. This setting is invalid when
+        Link Control setting is " Stability Boost ".
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      parameters:
+        - in: query
+          name: delay
+          schema:
+            type: string
+          required: true
+          description: "Specifies Link Audio Delay settingValues: Values gotten via
+            /system/getFeatures"
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zone. Available for zones with this
+            functionValues: "main" / "zone2" / "zone3" / "zone4"'
+  "/v1/{zone}/setLinkAudioQuality":
+    get:
+      tags:
+        - Zone
+      summary: For setting Link Audio Quality in each Zone.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      parameters:
+        - in: query
+          name: mode
+          schema:
+            type: string
+          required: true
+          description: "Specifies Link Audio Quality settingValues: Values gotten via
+            /system/getFeatures"
+        - in: path
+          name: zone
+          schema:
+            type: string
+            default: 'main'
+          required: true
+          description: 'Specifies target zone. Available for zones with this
+            functionValues: "main" / "zone2" / "zone3" / "zone4"'
+  /v1/dist/getDistributionInfo:
+    get:
+      tags:
+        - Distribution (Link)
+      summary: For retrieving a Device information related to Link distribution
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+  /v1/dist/setServerInfo:
+    post:
+      tags:
+        - Distribution (Link)
+      summary: For setting a Link distribution server (Link master)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+  /v1/dist/setClientInfo:
+    post:
+      tags:
+        - Distribution (Link)
+      summary: "For setting Link distributed clients. If a Device is already setup as
+        Link distribution server, this client setup is denied by that Device:
+        use this API after canceling a Device’s Link distribution server setup
+        using setServerInfo, then confirming that the target Device’s role is
+        changed to other values than “server” using getDistributionInfo."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                group_id:
+                  type: string
+                  description: Specifies Group ID in 32-digit hex.Specify "" (empty text) here to
+                    cancel a Device being a Linkdistributed client. Group ID
+                    will be initialized ("000...") after the cancel operation
+                zone:
+                  type: array
+                  description: 'Specifies which target Zone ID to be a Link distributed client.
+                    Not necessary to specify when cancelling a client
+                    status.Values: "main" / "zone2" / "zone3" / "zone4"'
+                  items:
+                    type: string
+                server_ip_address:
+                  type: string
+                  description: Specifies the IP Address of the Link distribution server
+              required:
+                - group_id
+  /v1/dist/startDistribution:
+    get:
+      tags:
+        - Distribution (Link)
+      summary: For initiating Link distribution. This is valid to a Device that is
+        setup as Link distribution server.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      parameters:
+        - in: query
+          name: num
+          schema:
+            type: integer
+          required: true
+          description: Specifies Link distribution number on current MusicCast Network
+  /v1/dist/stopDistribution:
+    get:
+      tags:
+        - Distribution (Link)
+      summary: For quitting Link distribution. This is valid to a Device that is setup
+        as Link distribution server.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+  /v1/dist/setGroupName:
+    post:
+      tags:
+        - Distribution (Link)
+      summary: For setting up Group Name. Note that Group Name is reserved in volatile
+        memory
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Specifies Group Name. Use UTF-8 within 128 bytes. Default namewould
+                    be used if it’s not setup or "" (empty text) is specified
+              required:
+                - name
+components:
+  schemas:
+    BaseResponse:
+      title: Base response (Response Code List)
+      description: >
+        In a response contains one of Response Codes listed below. No other data
+        is included to a response if its response code was other than '0'
+        (Successful request).
+
+
+        * `0` - Successful request
+
+        * `1` - Initializing
+
+        * `2` - Internal Error
+
+        * `3` - Invalid Request (A method did not exist, a method wasn’t
+        appropriate etc.)
+
+        * `4` - Invalid Parameter (Out of range, invalid characters etc.)
+
+        * `5` - Guarded (Unable to setup in current status etc.)
+
+        * `6` - Time Out
+
+        * `99` - Firmware Updating
+
+        * `100` - Access Error
+
+        * `101` - Other Errors
+
+        * `102` - Wrong User Name
+
+        * `103` - Wrong Password
+
+        * `104` - Account Expired
+
+        * `105` - Account Disconnected/Gone Off/Shut Down
+
+        * `106` - Account Number Reached to the Limit
+
+        * `107` - Server Maintenance
+
+        * `108` - Invalid Account
+
+        * `109` - License Error
+
+        * `110` - Read Only Mode
+
+        * `111` - Max Stations
+
+        * `112` - Access Denied
+
+        * `113` - There is a need to specify the additional destination Playlist
+
+        * `114` - There is a need to create a new Playlist
+
+        * `115` - Simultaneous logins has reached the upper limit
+
+        * `200` - Linking in progress
+
+        * `201` - Unlinking in progress
+      type: object
+      properties:
+        response_code:
+          type: integer
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 99
+            - 100
+            - 101
+            - 102
+            - 103
+            - 104
+            - 105
+            - 106
+            - 107
+            - 108
+            - 109
+            - 110
+            - 111
+            - 112
+            - 113
+            - 114
+            - 115
+            - 200
+            - 201
